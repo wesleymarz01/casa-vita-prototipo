@@ -150,7 +150,7 @@ header.scrolled{box-shadow:0 8px 24px rgba(84,52,24,.1)}
 .moment{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;
   color:inherit;box-shadow:0 6px 20px rgba(84,52,24,.06);transition:transform .2s,box-shadow .2s}
 .moment:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
-.moment .ph{overflow:hidden;height:280px}
+.moment .ph{overflow:hidden;height:250px;background:#EFE3CE}
 .moment img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .moment:hover img{transform:scale(1.05)}
 .moment .body{padding:22px 24px 26px}
@@ -189,8 +189,15 @@ header.scrolled{box-shadow:0 8px 24px rgba(84,52,24,.1)}
 .sec-row{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:30px 0 6px;padding-bottom:10px;border-bottom:1px solid rgba(230,194,122,.35)}
 .sec-row:first-child{margin-top:4px}
 .sec-title{font-size:32px;font-weight:700;color:var(--gold2);margin:0}
-.sec-img{flex:none;width:250px;height:156px;object-fit:cover;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
-@media(max-width:560px){.sec-img{width:128px;height:92px}.sec-title{font-size:27px}}
+.sec-img{flex:none;width:auto;height:auto;max-width:260px;max-height:180px;object-fit:contain;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.subtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 20px;padding:2px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.subtabs:empty{display:none}
+.chip{flex:none;min-height:42px;padding:6px 16px;border-radius:999px;border:1.5px solid rgba(240,234,216,.35);background:transparent;color:#F0EAD8;font:inherit;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.chip span{opacity:.65;font-size:13px;margin-left:7px}
+.chip:hover{border-color:var(--gold2)}
+.chip[aria-pressed="true"]{background:rgba(230,194,122,.22);border-color:var(--gold2);color:var(--gold2)}
+.item p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:560px){.sec-img{max-width:132px;max-height:100px}.sec-title{font-size:27px}}
 .qtys{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .qtys .qty{gap:10px}
 .optl{font-size:13.5px;font-weight:600;color:#C9D2C2;white-space:nowrap}
@@ -438,6 +445,7 @@ footer a{color:#E8DFC8}
           <input id="menuSearch" type="search" placeholder="Buscar no cardápio…" aria-label="Buscar no cardápio" autocomplete="off" enterkeyhint="search">
         </div>
       </div>
+      <div class="subtabs" id="subtabs" aria-label="Seções da categoria"></div>
       <p class="menu-blurb" id="menuBlurb"></p>
       <div class="menu-grid" id="menuGrid" role="tabpanel" tabindex="0">
         <noscript><p class="menu-empty">O cardápio completo precisa de JavaScript. Veja os pratos do dia no <a href="https://www.instagram.com/casavita_/">Instagram</a> ou peça pelo <a href="https://beacons.ai/casavita">link de pedidos</a>.</p></noscript>
@@ -1216,6 +1224,11 @@ CATS.forEach(function(c){
   });
 });
 
+/* Aba inicial curta: seleção de sugestões (curadoria do protótipo, não "mais vendidos") */
+var PICKS = ['Cappuccino Trufado 200mL','Croissant Vita','Waffle Sweet Dream','Tapioca Nordestina','Ovos Benedict','Ciabatta Vita','Burrata Vita','Lasanha Nona Vita','Fettuccine Camarão Alfredo','Risoto Filet Mignon','Salmão Vita','Mil Folhas Vita','Matilda Vita','Frappuccino Vita 340mL'];
+var picks = PICKS.map(function(n){ return ALL.filter(function(i){ return i.n===n; })[0]; }).filter(Boolean);
+CATS.unshift({key:'sugestoes', label:'Para começar', blurb:'Uma seleção para quem não sabe por onde começar. O cardápio completo está nas outras abas.', secs:[{t:'Sugestões', img:'', items:picks}], count:picks.length});
+
 /* ---- Utilidades ---- */
 function $(id){ return document.getElementById(id); }
 function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
@@ -1230,7 +1243,7 @@ function cartStats(){ var n=0,t=0; Object.keys(cart).forEach(function(k){ n+=car
 
 /* ---- Cardápio ---- */
 var grid=$('menuGrid'), tabsEl=$('tabs'), search=$('menuSearch'), blurb=$('menuBlurb'), statusEl=$('menuStatus');
-var activeTab=CATS[0].key;
+var activeTab=CATS[0].key, subtabs=$('subtabs'), activeSec={};
 function curTab(){ return CATS.filter(function(c){ return c.key===activeTab; })[0]; }
 
 tabsEl.innerHTML = CATS.map(function(c){
@@ -1253,7 +1266,7 @@ function ctrlHTML(it){
 function itemHTML(it, showCat){
   var price = it.opts ? it.opts.map(function(o){ return money(o.p); }).join(' · ') : money(it.p);
   return '<article class="item"><div class="row"><h4>'+esc(it.n)+'</h4><span class="leader" aria-hidden="true"></span><span class="price">'+price+'</span></div>'+
-    '<div class="item-foot"><p>'+(showCat?'<span class="catlabel">'+esc(it.cat)+' · '+esc(it.sec)+'</span>':'')+esc(it.d)+'</p>'+ctrlHTML(it)+'</div></article>';
+    '<div class="item-foot"><p title="'+esc(it.d)+'">'+(showCat?'<span class="catlabel">'+esc(it.cat)+' · '+esc(it.sec)+'</span>':'')+esc(it.d)+'</p>'+ctrlHTML(it)+'</div></article>';
 }
 function render(){
   var raw = search.value.trim(), q = norm(raw), html, msg;
@@ -1262,6 +1275,7 @@ function render(){
     var items = ALL.filter(function(it){ return norm(it.n+' '+it.d+' '+it.cat+' '+it.sec).indexOf(q)!==-1; });
     blurb.textContent = items.length ? 'Resultados da busca em todo o cardápio.' : '';
     msg = items.length + (items.length===1?' resultado':' resultados') + ' para ' + raw;
+    subtabs.innerHTML='';
     grid.removeAttribute('aria-labelledby'); grid.setAttribute('aria-label','Resultados da busca');
     html = items.length ? items.map(function(it){ return itemHTML(it,true); }).join('')
       : '<p class="menu-empty">Nada encontrado para “'+esc(raw)+'”. Tente outro nome — ou peça uma sugestão na casa.</p>';
@@ -1270,9 +1284,10 @@ function render(){
     blurb.textContent = c.blurb;
     msg = c.label + ': ' + c.count + ' itens';
     grid.removeAttribute('aria-label'); grid.setAttribute('aria-labelledby','tab-'+activeTab);
-    html = c.secs.map(function(s){
-      return '<div class="sec-row"><h3 class="sec-title">'+esc(s.t)+'</h3>'+(s.img?'<img class="sec-img" src="'+s.img+'" alt="" loading="lazy" decoding="async">':'')+'</div>'+s.items.map(function(it){ return itemHTML(it,false); }).join('');
-    }).join('');
+    var si = activeSec[c.key]||0; if(si>=c.secs.length) si=0;
+    var s = c.secs[si];
+    subtabs.innerHTML = c.secs.length>1 ? c.secs.map(function(z,i){ return '<button class="chip" type="button" data-sec="'+i+'" aria-pressed="'+(i===si)+'">'+esc(z.t)+'<span>'+z.items.length+'</span></button>'; }).join('') : '';
+    html = '<div class="sec-row"><h3 class="sec-title">'+esc(s.t)+'</h3>'+(s.img?'<img class="sec-img" src="'+s.img+'" alt="" loading="lazy" decoding="async">':'')+'</div>'+s.items.map(function(it){ return itemHTML(it,false); }).join('');
   }
   grid.innerHTML = html;
   statusEl.textContent = msg;
@@ -1292,6 +1307,7 @@ tabs.forEach(function(t,i){
   });
 });
 search.addEventListener('input', render);
+subtabs.addEventListener('click', function(e){ var b=e.target.closest('[data-sec]'); if(!b) return; activeSec[activeTab]=+b.dataset.sec; render(); var tb=$('cardapio').querySelector('.menu-tools'); if(tb && tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'}); });
 Array.prototype.forEach.call(document.querySelectorAll('[data-goto-tab]'), function(el){
   el.addEventListener('click', function(e){
     e.preventDefault(); search.value=''; setTab(el.dataset.gotoTab);
