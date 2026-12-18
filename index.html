@@ -321,6 +321,42 @@ footer a{color:#E8DFC8}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .reveal{opacity:1;transform:none}
 }
+
+/* ===== Casa Vita: refino visual de categorias e subcategorias =====
+   Paleta de referência: preto #202321 · creme #F2EFE5 · sálvia #A6B6A2 · madeira #B68B60 · verde #244333
+   Só apresentação: não altera dados, carrinho nem WhatsApp. */
+:root{--cv-black:#202321;--cv-cream:#F2EFE5;--cv-sage:#A6B6A2;--cv-wood:#B68B60;--cv-green:#244333}
+.menu-tools{gap:16px;margin-bottom:20px}
+
+/* Nível 1 — categorias principais: pílulas grandes */
+.tabs{gap:10px}
+.tab{min-height:54px;padding:12px 26px;border-radius:999px;border:2px solid transparent;background:var(--cv-cream);color:var(--cv-green);
+  font-size:17.5px;font-weight:700;letter-spacing:.01em;box-shadow:0 3px 0 rgba(0,0,0,.2);
+  transition:background .18s,border-color .18s,box-shadow .18s,transform .12s}
+.tab:hover{background:#fff;border-color:var(--cv-sage)}
+.tab:active{transform:translateY(1px)}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,#5f7d69 0%,var(--cv-green) 64%);color:var(--cv-cream);border-color:var(--cv-wood);
+  box-shadow:0 0 0 3px rgba(182,139,96,.28),0 10px 22px rgba(0,0,0,.3)}
+
+/* Nível 2 — subcategorias: retângulos arredondados, recuados, com filete madeira à esquerda */
+.subtabs{gap:10px;margin:2px 0 24px;padding:6px 0 14px 16px;border-left:3px solid var(--cv-wood);scroll-snap-type:x proximity;scrollbar-color:var(--cv-sage) transparent}
+.chip{min-height:48px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--cv-sage);background:var(--cv-cream);color:var(--cv-green);
+  font-size:16px;font-weight:700;scroll-snap-align:start;transition:background .18s,border-color .18s,box-shadow .18s}
+.chip:hover{background:#fff;border-color:var(--cv-green)}
+.chip span{display:inline-block;margin-left:9px;padding:1px 9px;border-radius:999px;background:rgba(36,67,51,.12);color:var(--cv-green);font-size:13px;font-weight:700;opacity:1}
+.chip[aria-pressed="true"]{background:var(--cv-green);color:var(--cv-cream);border-color:var(--cv-green);box-shadow:inset 0 -3px 0 var(--cv-wood),0 6px 14px rgba(0,0,0,.25)}
+.chip[aria-pressed="true"] span{background:rgba(242,239,229,.2);color:var(--cv-cream)}
+
+.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--cv-wood);outline-offset:3px}
+
+/* Celular: categorias numa linha rolável (sem quebrar em várias fileiras), áreas de toque ≥ 48px */
+@media(max-width:760px){
+  .tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;width:calc(100% + 40px);padding:4px 20px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;scroll-snap-align:center;min-height:52px;padding:10px 22px;font-size:17px}
+  .subtabs{padding-left:12px;margin-bottom:20px}
+  .chip{min-height:48px;font-size:15.5px}
+}
 </style>
 </head>
 <body>
@@ -1269,7 +1305,7 @@ function itemHTML(it, showCat){
     '<div class="item-foot"><p title="'+esc(it.d)+'">'+(showCat?'<span class="catlabel">'+esc(it.cat)+' · '+esc(it.sec)+'</span>':'')+esc(it.d)+'</p>'+ctrlHTML(it)+'</div></article>';
 }
 function render(){
-  var raw = search.value.trim(), q = norm(raw), html, msg;
+  var raw = search.value.trim(), q = norm(raw), html, msg, sl0 = subtabs.scrollLeft;
   tabsEl.classList.toggle('searching', !!q);
   if(q){
     var items = ALL.filter(function(it){ return norm(it.n+' '+it.d+' '+it.cat+' '+it.sec).indexOf(q)!==-1; });
@@ -1290,11 +1326,14 @@ function render(){
     html = '<div class="sec-row"><h3 class="sec-title">'+esc(s.t)+'</h3>'+(s.img?'<img class="sec-img" src="'+s.img+'" alt="" loading="lazy" decoding="async">':'')+'</div>'+s.items.map(function(it){ return itemHTML(it,false); }).join('');
   }
   grid.innerHTML = html;
+  subtabs.scrollLeft = sl0;
+  var onChip = subtabs.querySelector('[aria-pressed="true"]');
+  if(onChip && onChip.scrollIntoView) onChip.scrollIntoView({block:'nearest', inline:'nearest'});
   statusEl.textContent = msg;
 }
 function setTab(key, focus){
   activeTab = key;
-  tabs.forEach(function(t){ var on = t.dataset.tab===key; t.setAttribute('aria-selected', on); t.tabIndex = on?0:-1; if(on && focus) t.focus(); });
+  tabs.forEach(function(t){ var on = t.dataset.tab===key; t.setAttribute('aria-selected', on); t.tabIndex = on?0:-1; if(on && focus) t.focus(); if(on && t.scrollIntoView) t.scrollIntoView({block:'nearest', inline:'center'}); });
   render();
 }
 tabs.forEach(function(t,i){
