@@ -319,6 +319,13 @@ footer a{color:#E8DFC8}
   .js .reveal{opacity:1;transform:none}
 }
 
+/* ===== Fotos sem corte: mostram a imagem inteira, no formato original ===== */
+.moment .ph{height:auto;display:flex;align-items:center;justify-content:center;background:#EFE3CE}
+.moment .ph img{width:auto;height:auto;max-width:100%;max-height:340px;object-fit:contain}
+.moment:hover img{transform:none}
+.about-grid>.pic img{height:auto;max-height:620px;object-fit:contain;margin-inline:auto;display:block}
+@media(max-width:900px){.about-grid>.pic img{height:auto;max-height:520px}}
+
 /* ===== Casa Vita: refino visual de categorias e subcategorias =====
    Paleta de referência: preto #202321 · creme #F2EFE5 · sálvia #A6B6A2 · madeira #B68B60 · verde #244333
    Só apresentação: não altera dados, carrinho nem WhatsApp. */
