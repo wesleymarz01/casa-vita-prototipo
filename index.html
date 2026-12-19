@@ -109,9 +109,6 @@ header.scrolled{box-shadow:0 8px 24px rgba(84,52,24,.1)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
 .open-pill{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;
   padding:8px 16px;font-weight:700;font-size:14.5px;color:var(--green);box-shadow:0 4px 14px rgba(84,52,24,.07)}
-.dot{width:9px;height:9px;border-radius:50%;background:#4C9A5F;box-shadow:0 0 0 4px rgba(76,154,95,.18);animation:pulse 2.4s infinite}
-.dot.closed{background:#B0532F;box-shadow:0 0 0 4px rgba(176,83,47,.16);animation:none}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(76,154,95,.18)}50%{box-shadow:0 0 0 7px rgba(76,154,95,.06)}}
 .hero h1{font-size:clamp(46px,7vw,78px);font-weight:700;letter-spacing:-.01em;line-height:1.02;margin:22px 0 18px}
 .hero h1 em{font-family:"Great Vibes","Cormorant Garamond",cursive;font-style:normal;font-weight:400;color:var(--terra);font-size:1.28em;line-height:.95;display:inline-block;margin-top:.08em}
 .hero .lead{font-size:19.5px;color:var(--muted);max-width:520px;margin:0 0 30px}
@@ -381,7 +378,7 @@ footer a{color:#E8DFC8}
   <div class="hero" id="inicio">
     <div class="wrap hero-grid">
       <div class="reveal">
-        <span class="open-pill" role="status"><span class="dot" id="openDot"></span><span id="openText">Aberto todos os dias · 8h30 às 22h</span></span>
+        <span class="open-pill" role="status"><span id="openText">Aberto todos os dias · 8h30 às 22h</span></span>
         <h1>Café da manhã, almoço e jantar <em>com gosto de casa.</em></h1>
         <p class="lead">Cafés especiais, restaurante e cozinha afetiva no coração de Caldas Novas — do primeiro café da manhã ao jantar à la carte, todos os dias.</p>
         <div class="hero-ctas">
@@ -1430,8 +1427,7 @@ function spNow(){
 var days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'], order=[1,2,3,4,5,6,0];
 function tick(){
   var t=spNow(), mins=t.h*60+t.m, open=mins>=510 && mins<1320, left=1320-mins;
-  var dot=$('openDot'), txt=$('openText'), visit=$('visitStatus');
-  dot.classList.toggle('closed', !open);
+  var txt=$('openText'), visit=$('visitStatus');
   if(open){
     txt.textContent = left<=60 ? 'Aberto agora · fecha em '+left+' min' : 'Aberto agora · fecha às 22h';
     visit.textContent = left<=60 ? 'Aberto agora — fecha em '+left+' minutos.' : 'Aberto agora — a casa fecha às 22h.';
